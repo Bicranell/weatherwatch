@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+
+class LocationRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'lat' => 'required|numeric|between:-90,90',
+            'lon' => 'required|numeric|between:-180,180',
+            'name' => 'required|string|max:100',
+        ];
+    }
+    public function messages(): array
+    {
+        return [
+            'required' => 'Field :attribute wajib diisi',
+            'numeric' => 'Field :attribute harus berupa angka',
+            'between' => 'Field :attribute harus antara :min dan :max',
+            'max' => 'Field :attribute maksimal :max karakter',
+        ];
+    }
+}

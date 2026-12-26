@@ -2,19 +2,20 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 
-class weather extends Model
+class Weather extends Model
 {
     protected $table = 'weather';
     public $timestamps = false;
     protected $fillable = [
-        'location',
+        'location_key',
         'name',
         'data',
         'fetched_at'
     ];
+
     protected $casts = [
         'data' => 'array',
         'fetched_at' => 'datetime',
