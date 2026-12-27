@@ -3,6 +3,8 @@ services:
     build:
       context: ./weather-service
       dockerfile: Dockerfile
+    ports:
+      - 3000:3000
     env_file:
       - ./weather-service/.env
     environment:
@@ -35,6 +37,8 @@ services:
     build:
       context: ./subscription-service
       dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
     env_file:
       - ./subscription-service/.env
     environment:
@@ -72,6 +76,12 @@ services:
       interval: 10s
       retries: 10
 
+  weatherwatch-ui:
+    build:
+      context: ./weatherwatch-ui
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
 
 volumes:
   weather-db-data:
