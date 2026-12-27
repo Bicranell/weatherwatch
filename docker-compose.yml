@@ -1,0 +1,78 @@
+services:
+  weather-service:
+    build:
+      context: ./weather-service
+      dockerfile: Dockerfile
+    env_file:
+      - ./weather-service/.env
+    environment:
+      - APP_DEBUG=false
+      - DB_HOST=weather-db
+      - DB_USERNAME=appuser
+      - RABBITMQ_HOST=rabbitmq
+    depends_on:
+      weather-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  weather-db:
+    image: mysql:8.0
+    env_file:
+      - ./weather-service/.env
+    environment:
+      - MYSQL_DATABASE=weather_db
+      - MYSQL_USER=appuser
+    volumes:
+      - weather-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      retries: 10
+      start_period: 30s
+
+  subscription-service:
+    build:
+      context: ./subscription-service
+      dockerfile: Dockerfile
+    env_file:
+      - ./subscription-service/.env
+    environment:
+      - DB_HOST=subscription-db
+      - DB_USER=appuser
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672
+    depends_on:
+      subscription-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: on-failure
+
+  subscription-db:
+    image: postgres:16-alpine
+    env_file:
+      - ./subscription-service/.env
+    environment:
+      - POSTGRES_DB=subscription_db
+      - POSTGRES_USER=appuser
+    volumes:
+      - subscription-db-data:/var/lib/postgresql/data
+      - ./subscription-service/database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U appuser -d subscription_db"]
+      interval: 10s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports:
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      retries: 10
+
+
+volumes:
+  weather-db-data:
+  subscription-db-data:
