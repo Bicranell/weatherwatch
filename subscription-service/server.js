@@ -2,7 +2,7 @@ require("dotenv").config();
 const app = require("./app");
 const { startConsumer } = require("./messaging/consumer");
 
-const PORT = process.env.PORT || 3002;
+const PORT = process.env.PORT || 3001;
 
 startConsumer()
   .then(() => {
